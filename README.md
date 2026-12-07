@@ -1,14 +1,20 @@
 # Knowledge Tracing bằng học máy trên đồ thị — tái lập GKT và GRKT
 
-Đồ án *Project 02 — Theo dõi tri thức người học bằng học máy trên đồ thị*. Repo tái lập và đánh giá
-phản biện hai phương pháp:
+Đồ án *Project 02 — Theo dõi tri thức người học bằng học máy trên đồ thị*.
+
+Repo chạy lại và kiểm tra hai mô hình đồ thị:
 
 - **GKT** — *Graph-based Knowledge Tracing* (Nakagawa và cộng sự, 2019).
 - **GRKT** — *Graph-based Reasonable Knowledge Tracing* (Cui và cộng sự, KDD 2024).
 
-Mọi mô hình dùng chung một giao thức chống rò rỉ: chia theo người học, đồ thị chỉ dựng từ tập train,
-chuỗi sắp theo `order_id`, và gộp các dòng trùng của câu nhiều khái niệm trên ASSISTments 2009
-(bản tiền xử lý `order-dedup-v1`).
+Mô hình so sánh không dùng đồ thị: **DKT** (LSTM).
+
+Mọi mô hình dùng chung cách chống rò rỉ dữ liệu:
+
+- Chia train / val / test theo người học.
+- Đồ thị chỉ dựng từ tập train.
+- Chuỗi làm bài được sắp theo `order_id`.
+- Gộp các dòng trùng của câu nhiều khái niệm trên ASSISTments 2009 (bản tiền xử lý `order-dedup-v1`).
 
 ## Cấu trúc thư mục
 
@@ -16,27 +22,29 @@ chuỗi sắp theo `order_id`, và gộp các dòng trùng của câu nhiều kh
 .
 ├── GKT/                 Mã GKT (upstream, đã sửa) + dữ liệu ASSISTments 2009 (GKT/data/)
 ├── GRKT/                Mã GRKT của tác giả (upstream)
-├── level1/              Pipeline Cấp độ 1: dữ liệu, huấn luyện DKT/GKT, xAI, dashboard
-├── level2/              Pipeline Cấp độ 2: dữ liệu Junyi, đồ thị rel/pre train-only, GRKT, quỹ đạo, calibration
-├── kaggle_level1_full.ipynb   Notebook chạy Cấp độ 1 trên Kaggle (bản sạch, không output)
-├── kaggle_level2_full.ipynb   Notebook chạy Cấp độ 2 trên Kaggle (bản sạch, không output)
+├── level1/              Cấp độ 1: dữ liệu, huấn luyện DKT/GKT, giải thích, dashboard
+├── level2/              Cấp độ 2: dữ liệu Junyi, đồ thị từ train, GRKT, quỹ đạo năng lực, calibration
+├── kaggle_level1_full.ipynb   Notebook Cấp độ 1 cho Kaggle (chưa chạy, không có output)
+├── kaggle_level2_full.ipynb   Notebook Cấp độ 2 cho Kaggle (chưa chạy, không có output)
 ├── results/
-│   ├── level1_out/      Kết quả Cấp độ 1 + kaggle_level1_executed.ipynb (bản đã chạy, có output)
-│   └── level2_moderate/ Kết quả Cấp độ 2 + kaggle_level2_executed.ipynb (bản đã chạy, có output)
-├── docs/                Tài liệu giải thích lý thuyết, mã nguồn và notebook
+│   ├── level1_out/      Kết quả Cấp độ 1 + kaggle_level1_executed.ipynb (bản đã chạy)
+│   └── level2_moderate/ Kết quả Cấp độ 2 + kaggle_level2_executed.ipynb (bản đã chạy)
+├── docs/                Tài liệu giải thích lý thuyết, mã nguồn, notebook và kế hoạch thuyết trình
 ├── YEU_CAU.md           Yêu cầu đồ án (diễn giải từ đề gốc)
 ├── Project02_Knowledge_Tracing.pdf   Đề gốc
 └── requirements.txt
 ```
 
-Mỗi thư mục kết quả chứa bảng chỉ số (`tables/` hoặc `*_metrics.csv`), checkpoint của mọi lần chạy,
-tệp chia `split.json`, báo cáo chống rò rỉ `leak_report.txt`, cấu hình khoá `run_config.json` và
-`report_summary.md` sinh tự động.
+Mỗi thư mục kết quả có:
+
+- bảng chỉ số (`tables/` hoặc `*_metrics.csv`) và checkpoint của mọi lần chạy;
+- `split.json` (cách chia dữ liệu) và `leak_report.txt` (kiểm tra rò rỉ);
+- `run_config.json` (cấu hình đã khoá) và `report_summary.md` (báo cáo sinh tự động).
 
 ## Kết quả chính
 
-Số liệu trên tập test, đọc từ `results/`. Kiểm định thống kê đầy đủ có trong `results/level1_out/tables/paired_tests.csv` và
-`results/level2_moderate/assist2009/multiseed_paired.csv`.
+Số liệu trên tập test, lấy từ `results/`. Kiểm định thống kê đầy đủ ở
+`results/level1_out/tables/paired_tests.csv` và `results/level2_moderate/assist2009/multiseed_paired.csv`.
 
 **Cấp độ 1 — ASSISTments 2009, 3 seed (mean ± std)**
 
@@ -47,10 +55,13 @@ Số liệu trên tập test, đọc từ `results/`. Kiểm định thống kê
 | GKT-Shuffled | 0,7290 ± 0,0045 | 0,7069 ± 0,0025 | 0,5764 ± 0,0030 |
 | GKT-Zero | 0,7183 ± 0,0027 | 0,6952 ± 0,0037 | 0,5833 ± 0,0027 |
 
-DKT vượt mọi biến thể GKT (DKT − GKT-Transition = +0,0250, p = 0,001). Đồ thị Transition giúp GKT so
-với bỏ cạnh (+0,0175, p = 0,010) nhưng chưa hơn đồ thị xáo cạnh có ý nghĩa (+0,0068, p = 0,19).
+- DKT tốt hơn mọi bản GKT: hơn GKT-Transition +0,0250 AUC (p = 0,001).
+- Có đồ thị tốt hơn bỏ hết cạnh: Transition − Zero = +0,0175 (p = 0,009).
+- Đồ thị thật chưa hơn đồ thị xáo cạnh: Transition − Shuffled = +0,0068 (p = 0,19, chưa có ý nghĩa).
+- Tắt đồ thị lúc test ($A := 0$): GKT-Transition giảm 0,029 AUC, GKT-Shuffled giảm 0,022. Mô hình có dùng
+  cạnh, nhưng cạnh ngẫu nhiên cũng giúp gần bằng.
 
-**Cấp độ 2 — GRKT (seed 42; dòng GRKT ASSISTments là 3 seed)**
+**Cấp độ 2 — GRKT (seed 42; riêng GRKT trên ASSISTments là 3 seed)**
 
 | Mô hình | ASSISTments 2009 AUC | Junyi (tập con 3.000 người) AUC |
 |---|---|---|
@@ -60,8 +71,9 @@ với bỏ cạnh (+0,0175, p = 0,010) nhưng chưa hơn đồ thị xáo cạnh
 | GKT-Transition | 0,7325 | 0,7202 |
 | GKT-Zero | 0,7233 | 0,7225 |
 
-Với GRKT, đồ thị đóng góp +0,0143 AUC, nhất quán qua 3 seed (p < 0,001). Không có đồ thị, GRKT thấp
-hơn DKT.
+- GRKT tốt nhất trên cả hai tập.
+- Đồ thị giúp GRKT thêm +0,0143 AUC, đúng ở cả 3 seed (p < 0,001). Bỏ đồ thị thì GRKT thua DKT.
+- Junyi chỉ là tập con (4% người học) và chạy 1 seed, nên không suy rộng cho toàn bộ Junyi.
 
 ## Chạy lại
 
@@ -69,25 +81,30 @@ hơn DKT.
 pip install -r requirements.txt
 ```
 
-Thực nghiệm đầy đủ chạy trên Kaggle (GPU T4). Notebook tự clone repo này và tải dữ liệu Git LFS.
+Thực nghiệm đầy đủ chạy trên Kaggle (GPU T4). Notebook tự clone repo và tải dữ liệu Git LFS.
 
-**Cấp độ 1** — mở `kaggle_level1_full.ipynb`, đặt `QUICK_RUN = False`. Để tái lập đúng số trong
-báo cáo, dùng cấu hình của bản đã chạy (`results/level1_out/kaggle_level1_executed.ipynb`):
-`SEEDS = [42, 123, 456]` và `TRAIN_MODELS = ["DKT", *ABLATION_MODELS]` (DKT, GKT-Transition,
-GKT-Zero, GKT-Shuffled). Bản sạch mặc định chạy thêm GKT-MHA, Identity, ShuffledRow với 5 seed.
+**Cấp độ 1:** mở `kaggle_level1_full.ipynb`, đặt `QUICK_RUN = False`. Để ra đúng số trong báo cáo, dùng
+cấu hình của bản đã chạy (`results/level1_out/kaggle_level1_executed.ipynb`):
 
-**Cấp độ 2** — thêm dataset Junyi Academy
+- `SEEDS = [42, 123, 456]`
+- `ABLATION_MODELS = ["GKT-Transition", "GKT-Zero", "GKT-Shuffled"]`
+- `TRAIN_MODELS = ["DKT", *ABLATION_MODELS]`
+
+Cấu hình mặc định của notebook chạy thêm GKT-MHA, GKT-Identity, GKT-ShuffledRow với 5 seed.
+
+**Cấp độ 2:** thêm dataset Junyi Academy
 (`junyiacademy/learning-activity-public-dataset-by-junyi-academy`) vào Input, mở
-`kaggle_level2_full.ipynb`, chạy với cấu hình mặc định (`JUNYI_MAX_USERS = 3000`,
-`SEEDS = [42, 123, 456]`). Kết quả được đóng gói định kỳ thành `level2_moderate_output.zip`; nếu phiên
-Kaggle bị ngắt, gắn zip đó làm Input của phiên mới để resume.
+`kaggle_level2_full.ipynb` và chạy với cấu hình mặc định (`JUNYI_MAX_USERS = 3000`,
+`SEEDS = [42, 123, 456]`). Kết quả được nén định kỳ thành `level2_moderate_output.zip`. Nếu phiên
+Kaggle bị ngắt, gắn file zip này làm Input của phiên mới để chạy tiếp.
 
-Đặt `QUICK_RUN = True` trong cả hai notebook để chạy thử nhanh trên 15 người học
-(`GKT/data/assistment_test15.csv`); số liệu từ chế độ này không dùng cho báo cáo.
+**Chạy thử nhanh:** đặt `QUICK_RUN = True` để chạy trên 15 người học (`GKT/data/assistment_test15.csv`).
+Số liệu ở chế độ này không dùng cho báo cáo.
 
-Lưu ý: các tệp `.csv` và `.json` được lưu bằng Git LFS — cần `git lfs install` trước khi clone.
+Lưu ý: các tệp `.csv` và `.json` lưu bằng Git LFS, cần chạy `git lfs install` trước khi clone.
 
 ## Tài liệu
 
-Xem [`docs/README.md`](docs/README.md) để có lộ trình đọc tài liệu về lý thuyết GKT/GRKT, mã nguồn
-`level1/`, `level2/` và từng cell của hai notebook.
+- [`docs/README.md`](docs/README.md): lộ trình đọc về lý thuyết GKT/GRKT, mã `level1/`, `level2/` và từng cell
+  của hai notebook.
+- [`docs/PRESENTATION_PLAN.md`](docs/PRESENTATION_PLAN.md): phân công và nội dung thuyết trình.

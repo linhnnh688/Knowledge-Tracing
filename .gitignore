@@ -229,3 +229,4 @@ GKT/data/assistments_2009_2010.csv
 /*.zip
 # Báo cáo LaTeX làm riêng, không đưa vào repo
 /report/
+slides/
